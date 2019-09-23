@@ -1,1 +1,1 @@
-[Home](Home) | [Getting Started](Getting-Started) | [Examples](Examples) | [Reference Pages](Reference-Pages) | Copyright © 2018-2019 Isaac Lenton. [Documentation terms of use](Documentation-terms-of-use).
+[Home](Home) | [Getting Started](Getting-Started) | [Examples](Examples) | [Reference](Reference) | Copyright © 2018-2019 Isaac Lenton. [Documentation terms of use](Documentation-terms-of-use).
