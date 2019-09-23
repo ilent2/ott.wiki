@@ -12,6 +12,6 @@ Table of Contents
   * [Tmatrix](Tmatrix)
   * [Shapes](Shapes)
   * [Ui](Ui)
-  * [Utils package](Utils)
+  * [Utils](Utils)
   * [Other functions](Other-functions)
 * [Further Reading](Further-Reading)
