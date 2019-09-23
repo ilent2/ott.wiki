@@ -7,6 +7,7 @@ Table of Contents
   * [Combining beams](Combining-beams)
   * [Creating a custom beam](Creating-a-custom-beam)
   * [Creating a custom Tmatrix](Creating-a-custom-Tmatrix)
+  * [Exploring the toolbox with the UI](Exploring-the-toolbox-with-the-UI)
 * [Reference](Reference)
   * [Bsc](Bsc)
   * [Tmatrix](Tmatrix)
