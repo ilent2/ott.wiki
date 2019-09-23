@@ -16,7 +16,17 @@ see the [Further Reading](Further-Reading) page.
 
 * [Getting started](Getting-Started)
 * [Examples](Examples)
+  * [Calculating Forces & Torques](Calculating-Forces-&-Torques)
+  * [Combining beams](Combining-beams)
+  * [Creating a custom beam](Creating-a-custom-beam)
+  * [Creating a custom Tmatrix](Creating-a-custom-Tmatrix)
 * [Reference](Reference)
+  * [Bsc](Bsc)
+  * [Tmatrix](Tmatrix)
+  * [Shapes](Shapes)
+  * [Ui](Ui)
+  * [Utils](Utils)
+  * [Other functions](Other-functions)
 * [Further reading](Further-Reading)
 </details>
 
