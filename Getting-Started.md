@@ -76,9 +76,19 @@ You can add the examples to the path using
 addpath('<download-path>/ott/examples');
 ```
 
+if you downloaded the latest version from github, the `ott` example will
+probably be `ott-master`, use this instead in this section.
+
 And get a list of the examples with
 ```matlab
 help ott/examples
 ```
+
+This provides a list of the examples.
+To view a specific example run
+```matlab
+open ott/example_sphere
+```
+The following section walks through the contents of this example.
 
 ## Calculating forces on a spherical particle
