@@ -6,3 +6,4 @@ contained in the toolbox.
 * Shapes (`+shapes`)
 * Graphical user interface (`+ui`)
 * Utilities (`+utils`)
+* Miscellaneous functions
