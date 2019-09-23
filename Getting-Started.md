@@ -22,9 +22,6 @@ if you regularly use the toolbox you might want to add the command to
 your [startup.m](https://au.mathworks.com/help/matlab/ref/startup.html?searchHighlight=startup.m) file.
 You might also want to add the examples to your path
 
-```matlab
-addpath('<download-path>/ott/examples');
-```
 
 ## Getting started
 
@@ -72,5 +69,16 @@ ensure the `Nmax` of the beam and T-matrix match, this is done in
 `forcetorque` when the position or rotation arguments are used.
 
 # Running the examples
+
+To get started using the toolbox we provide a list of examples.
+You can add the examples to the path using
+```matlab
+addpath('<download-path>/ott/examples');
+```
+
+And get a list of the examples with
+```matlab
+help ott/examples
+```
 
 ## Calculating forces on a spherical particle
