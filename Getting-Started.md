@@ -15,12 +15,16 @@ directory containing the package to your path and importing the package,
 
 ```matlab
 addpath('<download-path>/ott');
-import ott.*
+help ott   % Test that ott was found, should display ott Contents page
 ```
 
 if you regularly use the toolbox you might want to add the command to
 your [startup.m](https://au.mathworks.com/help/matlab/ref/startup.html?searchHighlight=startup.m) file.
-You might also want to add the examples to your path
+If you have multiple version of `ott` installed, you might want to
+check which version is currently being found, you can use the following command
+```matlab
+what ott
+```
 
 
 ## Getting started
