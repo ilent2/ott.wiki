@@ -41,7 +41,12 @@ beam.visualiseFarfieldSphere('type', '3dpolar', 'field', 'E2')
 # Creating a beam with point matching
 If you don't know the VSWF expansion of your beam but you are able to
 calculate or measure the phase and amplitude in the near-field or
-far-field, you can use `ott.BscPointmatch` or `ott.BscPmParaxial.
+far-field, you can use `ott.BscPointmatch` or `ott.BscPmParaxial`.
+`ott.BscPointmatch` contains two static methods for calculating
+the beam shape coefficients from the near-fields or far-fields.
+`ott.BscPmParaxial` uses the far-field method from `ott.BscPointmatch`
+and provides the code to calculate the far-field coordinates for a
+2-D image of the fields at the back focal plane of the objective.
 
 ## `ott.BscPmParaxial` in far-field
 This class can be used to create beam shape coefficients from images
@@ -115,6 +120,23 @@ beam2 = ott.BscPmParaxial(..., 'beamData', beam1);
 ```
 
 ## Far-field
+`ott.BscPointmatch/bsc_farfield` can be used to calculate the beam shape
+coefficients from the mode indices, coordinates and E-field.
+The resulting BSC can be wrapped in an `ott.Bsc` object (see above).
+
+```matlab
+
+% Calculate mode indices
+mode_indexes=[1:Nmax*(Nmax+2)].';
+[nn,mm]=ott.utils.combined_index(mode_indexes);
+
+% Calculate e_field in theta/phi coordinates
+[theta,phi]=ott.utils.angulargrid(2*(Nmax+1),2*(Nmax+1));
+e_field = ...;
+
+[a, b] = ott.BscPointmatch.bsc_farfield(nn, mm, e_field(:), theta(:), phi(:));
+```
+
 ## Near-field
 ## Custom `ott.BscPointmatch` class
 
