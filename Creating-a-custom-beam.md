@@ -125,7 +125,6 @@ coefficients from the mode indices, coordinates and E-field.
 The resulting BSC can be wrapped in an `ott.Bsc` object (see above).
 
 ```matlab
-
 % Calculate mode indices
 mode_indexes=[1:Nmax*(Nmax+2)].';
 [nn,mm]=ott.utils.combined_index(mode_indexes);
@@ -138,6 +137,25 @@ e_field = ...;
 ```
 
 ## Near-field
+`ott.BscPointmatch/bsc_focalplane` calculates the beam shape coefficients
+in a Cartesian coordinate system centred around the focal plane.
+To use the method, you must specify the mode indices, field locations and
+field vectors in Cartesian coordinates.
+
+```matlab
+% Calculate mode indices
+mode_indexes=[1:Nmax*(Nmax+2)].';
+[nn,mm]=ott.utils.combined_index(mode_indexes);
+
+% Calculate e_field
+[xx, yy, zz] = meshgrid(linspace(-1, 1), linspace(-1, 1), linspace(-1, 1));
+[r, theta, phi] = ott.utils.xyz2rtp(xx(:), yy(:), zz(:));
+kr = r .* 2 * pi / lambda;
+e_field = [Ex(:); Ey(:); Ez(:)];
+
+[a, b] = ott.BscPointmatch.bsc_focalplane(nn, mm, e_field, kr, theta, phi);
+```
+
 ## Custom `ott.BscPointmatch` class
 
 # Creating a custom `Bsc` class
