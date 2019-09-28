@@ -203,6 +203,21 @@ properties (SetAccess=protected)
 end
 ```
 
+To calculate the beam profile, we will implement a static method which
+takes as input the two NA and outputs zeros or ones for the amplitude of the beam:
+
+```matlab
+methods (Static)
+  function im = generatePattern(r1, r2)
+
+    [xx, yy] = meshgrid(linspace(-1, 1), linspace(-1, 1));
+    rr = sqrt(xx.^2 + yy.^2);
+
+    im = double(rr > r1 & rr < r2);
+  end
+end
+```
+
 The main method the user will use to interact with the beam is the
 constructor.  The constructor will include the numerical aperture and
 optional named arguments.  We use an `inputParser` to handle the
@@ -227,10 +242,136 @@ methods
     Nmax = p.Results.Nmax;
     beam.k_medium = ott.Bsc.parser_k_medium(p, 2*pi);
     beam.omega = p.Results.omega;
+    beam.NA = NA;
 
-    % Method implementation...
+    if isempty(p.Results.index_medium)
+      nMedium = 1.0;
+    else
+      nMedium = p.Results.index_medium;
+    end
+
+    % Calculate the radius from NA
+    NAonm = NA/nMedium;
+  
+    % Calculate the pattern
+    im = beam.generatePattern(NAonm(1), NAonm(2));
+
+    % Calculate the coordinates in the far-field
+    [xx, yy] = meshgrid(linspace(-1, 1), linspace(-1, 1));
+    rr = sqrt(xx.^2 + yy.^2);
+    phi = atan2(yy, xx);
+    theta = asin(rr);
+
+    % Remove points outside NA=1
+    phi = phi(rr < 1);
+    theta = theta(rr < 1);
+    im = im(rr < 1);
+
+    % Transform im into e_field
+    Et = sign(cos(theta)).*cos(phi).*im;
+    Ep = -sin(phi).*im;
+    e_field=[Et(:); Ep(:)];
+
+    % Calculate mode indices
+    mode_indexes=[1:Nmax*(Nmax+2)].';
+    [nn,mm]=ott.utils.combined_index(mode_indexes);
+
+    % Calculate BSC
+    [beam.a, beam.b] = ott.BscPointmatch.bsc_farfield(nn, mm, e_field(:), theta(:), phi(:));
+
+    % Set other BSC properties
+    beam.type = 'incident';
+    beam.basis = 'regular';
   end
 end
 ```
+
+This class doesn't implement exactly the same functionality as the
+`ott.BscPmAnnular` class, but it shows how a class could be implemented to
+wrap the `bsc_farfield` method.
+
+<details>
+  <summary>Full class definition</summary>
+
+```matlab
+classdef BscPmAnnular < ott.BscPointmatch
+  % Documentation...
+  
+  properties (SetAccess=protected)
+    NA     % Numerical aperture [r1, r2]
+  end
+
+  methods (Static)
+    function im = generatePattern(r1, r2)
+
+      [xx, yy] = meshgrid(linspace(-1, 1), linspace(-1, 1));
+      rr = sqrt(xx.^2 + yy.^2);
+
+      im = double(rr > r1 & rr < r2);
+    end
+  end
+
+  methods
+    function beam = BscPmAnnular(NA, varargin)
+      p = inputParser();
+      p.addParameter('Nmax', 20);
+
+      % Parameters for frequency and wavenumber
+      p.addParameter('omega', 2*pi);
+      p.addParameter('wavelength0', 1);
+      p.addParameter('k_medium', []);
+      p.addParameter('index_medium', []);
+      p.addParameter('wavelength_medium', []);
+      p.parse(varargin{:});
+
+      % Store/get parameters
+      Nmax = p.Results.Nmax;
+      beam.k_medium = ott.Bsc.parser_k_medium(p, 2*pi);
+      beam.omega = p.Results.omega;
+      beam.NA = NA;
+
+      if isempty(p.Results.index_medium)
+        nMedium = 1.0;
+      else
+        nMedium = p.Results.index_medium;
+      end
+
+      % Calculate the radius from NA
+      NAonm = NA/nMedium;
+
+      % Calculate the pattern
+      im = beam.generatePattern(NAonm(1), NAonm(2));
+
+      % Calculate the coordinates in the far-field
+      [xx, yy] = meshgrid(linspace(-1, 1), linspace(-1, 1));
+      rr = sqrt(xx.^2 + yy.^2);
+      phi = atan2(yy, xx);
+      theta = asin(rr);
+
+      % Remove points outside NA=1
+      phi = phi(rr < 1);
+      theta = theta(rr < 1);
+      im = im(rr < 1);
+
+      % Transform im into e_field
+      Et = sign(cos(theta)).*cos(phi).*im;
+      Ep = -sin(phi).*im;
+      e_field=[Et(:); Ep(:)];
+
+      % Calculate mode indices
+      mode_indexes=[1:Nmax*(Nmax+2)].';
+      [nn,mm]=ott.utils.combined_index(mode_indexes);
+
+      % Calculate BSC
+      [beam.a, beam.b] = ott.BscPointmatch.bsc_farfield(nn, mm, e_field(:), theta(:), phi(:));
+
+      % Set other BSC properties
+      beam.type = 'incident';
+      beam.basis = 'regular';
+    end
+  end
+end
+```
+</details>
 
 # Creating a custom `Bsc` class
