@@ -157,5 +157,80 @@ e_field = [Ex(:); Ey(:); Ez(:)];
 ```
 
 ## Custom `ott.BscPointmatch` class
+Although the `bsc_focalplane` and `bsc_pointmatch` functions can be used directly,
+their use is rather cumbersome for regular use.
+In order to offer a simplified interface for these objects you can inherit from
+`ott.BscPointmatch`.
+This allows you to define all the methods needed to create the beam within the
+class, directly set the beam shape coefficients and provide a user interface
+which provides only physically motivated parameters.
+
+In this section we will go through an example of creating a point-matching method
+for annular beams.
+For other examples, look at the `ott.BscPm*` class implementations.
+
+All beam classes should inherit from `ott.Bsc`.
+Point-matching beams should implement from `ott.BscPointmatch` which inherits
+from `ott.Bsc`.  For our annular class we inherit from `ott.BscPointmatch`.
+The outline for our class is shown bellow:
+
+```matlab
+classdef BscPmAnnular < ott.BscPointmatch
+  % Documentation...
+
+  properties (SetAccess=protected)
+    % Beam properties...
+  end
+
+  methods (Static)
+    % Methods which can't access properties...
+  end
+
+  methods
+    % Methods which can access properties
+  end
+end
+```
+
+We declare the properties as `SetAccess=protected`, this means that the
+properties can only be set by functions defined in the class method blocks.
+For annular beams, we define one property, the numerical aperture describing
+the inner and outer radius of the annular.
+
+```matlab
+properties (SetAccess=protected)
+  NA     % Numerical aperture [r1, r2]
+end
+```
+
+The main method the user will use to interact with the beam is the
+constructor.  The constructor will include the numerical aperture and
+optional named arguments.  We use an `inputParser` to handle the
+named arguments.
+For the beam wavenumber, we can use the `ott.Bsc/parser_k_medium` function.
+
+```matlab
+methods
+  function beam = BscPmAnnular(NA, varargin)
+    p = inputParser();
+    p.addParameter('Nmax', 30);
+
+    % Parameters for frequency and wavenumber
+    p.addParameter('omega', 2*pi);
+    p.addParameter('wavelength0', 1);
+    p.addParameter('k_medium', []);
+    p.addParameter('index_medium', []);
+    p.addParameter('wavelength_medium', []);
+    p.parse(varargin{:});
+
+    % Store/get parameters
+    Nmax = p.Results.Nmax;
+    beam.k_medium = ott.Bsc.parser_k_medium(p, 2*pi);
+    beam.omega = p.Results.omega;
+
+    % Method implementation...
+  end
+end
+```
 
 # Creating a custom `Bsc` class
