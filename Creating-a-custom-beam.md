@@ -52,6 +52,8 @@ amplitude:
 ![phase pattern](images/examples/beamCreation/paraxialPhase.png)
 ![amplitude pattern](images/examples/beamCreation/paraxialAmplitude.png)
 
+These images may work better if spatial filtering is applied to remove higher
+frequency components from the images, this can be achieved using `imgaussfilt`.
 In this example, we are going to generate a circularly polarised beam.
 To do this, we first load our images and assemble them into a complex E field matrix:
 
@@ -62,17 +64,55 @@ imAmplitude = double(imread('amplitude.png')) ./ 255.0;
 
 E = imAmplitude;    % x polarisation
 E(:, :, 2) = 1i * imAmplitude;  % y polarisation
-E(:, :, 3) = 0;   % z polarisation
 E = E .* exp(1i * 2 * pi * imPhase);
 ```
 
 For a vector beam, we could instead use separate images for the x and y polarisation
 of each pixel.
+To use the `BscPmParaxial` class, we need to provide the complex far-field matrix,
+the numerical aperture of the beam, properties of the beam (such as wavelength and frequency),
+and a mapping function describing how the image coordinates are mapped to the spherical
+coordinates for the far-field of the beam.
+
+The E-field matrix describes the field at the back aperture of the objective.
+The matrix is mapped onto a hemisphere, with a maximum angle defined by the numerical
+aperture of the objective.
+The centre of the hemisphere corresponds to the centre of the images.
+The radial coordinate extends from the centre of the image to the edge
+of the image (the corners of the image do not contribute to the beam).
+`BscPmParaxial` supports the following mapping functions
+* `'sintheta'` (default)  image radius proportional to `sin(theta)`
+* `'tantheta'`            image radius proportional to `tan(theta)`
+* `'theta'`               image radius proportional to `theta`
+where `theta` is the polar coordinate on the hemisphere.
+
+```matlab
+index_medium = 1.0;
+wavelength0= 1064e-9;
+omega = 3e8 / wavelength0 * 2 * pi;
+NA = -1.0;   % sign of NA determines beam direction
+Nmax = 30;   % higher spatial frequencies require higher NA
+beam = ott.BscPmParaxial(NA, E, ...
+    'index_medium', index_medium, ...
+    'Nmax', Nmax, ...
+    'wavelength0', wavelength0, ...
+    'omega', omega);
+beam.basis = 'regular';
+figure();
+beam.visualise('axis', 'y');
+```
+
+![output beam](images/examples/beamCreation/paraxialBeam.png)
 
 This method can be slow since the coefficient matrix for point matching is calculated
 each time.
 To speed up the method for multiple beam calculation, `BscPmParaxial` supports keeping
 the coefficient matrix.
+
+```matlab
+beam1 = ott.BscPmParaxial(..., 'keep_coefficient_matrix', true);
+beam2 = ott.BscPmParaxial(..., 'beamData', beam1);
+```
 
 ## Far-field
 ## Near-field
