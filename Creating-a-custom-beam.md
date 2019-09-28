@@ -36,7 +36,7 @@ figure();
 beam.visualiseFarfieldSphere('type', '3dpolar', 'field', 'E2')
 ```
 
-![dipole beam visualization](images\examples\beamCreation\dipoleBeam.png)
+![dipole beam visualization](images/examples/beamCreation/dipoleBeam.png)
 
 # Creating a beam with point matching
 
