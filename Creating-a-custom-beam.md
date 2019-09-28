@@ -227,6 +227,10 @@ For the beam wavenumber, we can use the `ott.Bsc/parser_k_medium` function.
 ```matlab
 methods
   function beam = BscPmAnnular(NA, varargin)
+
+    % Call base class constructor
+    beam = beam@ott.BscPointmatch();
+
     p = inputParser();
     p.addParameter('Nmax', 30);
 
@@ -313,6 +317,10 @@ classdef BscPmAnnular < ott.BscPointmatch
 
   methods
     function beam = BscPmAnnular(NA, varargin)
+
+      % Call base class constructor
+      beam = beam@ott.BscPointmatch();
+
       p = inputParser();
       p.addParameter('Nmax', 20);
 
@@ -375,3 +383,34 @@ end
 </details>
 
 # Creating a custom `Bsc` class
+For other beam shape coefficient definitions, it is possible to
+create a custom class which inherits from `ott.Bsc`.
+The implemention for this class will be very similar to the
+`BscPmAnnular` class shown above.
+For examples, see `ott.BscBessel` and `ott.BscPlane`.
+
+```matlab
+classdef BscCustomClass < ott.Bsc
+  % Documentation...
+
+  properties (SetAccess=protected)
+    % Beam properties...
+  end
+
+  methods (Static)
+    % Methods which can't access properties...
+  end
+
+  methods
+    % Methods which can access properties
+
+    function beam = BscCustomClass()
+      
+      % Call the base class constructor
+      beam = beam@ott.Bsc();
+
+      % Implementation...
+    end
+  end
+end
+```
