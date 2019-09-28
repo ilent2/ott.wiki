@@ -39,6 +39,40 @@ beam.visualiseFarfieldSphere('type', '3dpolar', 'field', 'E2')
 ![dipole beam visualization](images/examples/beamCreation/dipoleBeam.png)
 
 # Creating a beam with point matching
+If you don't know the VSWF expansion of your beam but you are able to
+calculate or measure the phase and amplitude in the near-field or
+far-field, you can use `ott.BscPointmatch` or `ott.BscPmParaxial.
+
+## `ott.BscPmParaxial` in far-field
+This class can be used to create beam shape coefficients from images
+at the back-aperture of the microscope objective.
+For this example, we will use the following images for the phase and
+amplitude:
+
+![phase pattern](images/examples/beamCreation/paraxialPhase.png)
+![amplitude pattern](images/examples/beamCreation/paraxialAmplitude.png)
+
+In this example, we are going to generate a circularly polarised beam.
+To do this, we first load our images and assemble them into a complex E field matrix:
+
+```matlab
+% read, scale and convert to double (might need rgb2gray depending on file)
+imPhase = double(imread('phase.png')) ./ 255.0;
+imAmplitude = double(imread('amplitude.png')) ./ 255.0;
+
+E = imAmplitude;    % x polarisation
+E(:, :, 2) = 1i * imAmplitude;  % y polarisation
+E(:, :, 3) = 0;   % z polarisation
+E = E .* exp(1i * 2 * pi * imPhase);
+```
+
+For a vector beam, we could instead use separate images for the x and y polarisation
+of each pixel.
+
+This method can be slow since the coefficient matrix for point matching is calculated
+each time.
+To speed up the method for multiple beam calculation, `BscPmParaxial` supports keeping
+the coefficient matrix.
 
 ## Far-field
 ## Near-field
