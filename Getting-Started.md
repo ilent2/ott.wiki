@@ -26,8 +26,7 @@ check which version is currently being found, you can use the following command
 what ott
 ```
 
-
-## Getting started
+## Changes and overview
 
 The toolbox has changed a lot since previous releases.
 To get started, it is probably easiest to take a look at the
