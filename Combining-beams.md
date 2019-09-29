@@ -48,7 +48,12 @@ We can either:
   before calculating the force
 
 Depending on the size of the beams, the separation and the size of
-the particle, these methods may take different amounts of time.
+the particle, these methods will take different amounts of time.
+If the particle is significantly smaller than the beam Nmax or the
+separation between the two beams, it is most likely faster to combine
+the beams after translating the individual beams.
+If many translations/rotations are needed, it is most likely faster
+to create a single beam and apply the translations to that beam.
 
 ## Creating a single beam
 In order to create a single beam, we first need to translate the
